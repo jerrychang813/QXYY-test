@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>情绪压抑指数测试 - QXYYtest</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {font-family: "Microsoft Yahei", sans-serif; background: #f3f4f6; margin: 0; padding: 20px; color: #111827;}
+    h1, h2 {text-align: center; margin-bottom: 10px;}
+    .desc {text-align: center; color: #6b7280; margin-bottom: 20px;}
+    .card {background: #fff; max-width: 900px; margin: 0 auto 20px auto; padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);}
+    .question {margin-bottom: 16px;}
+    .question-title {font-weight: 600; margin-bottom: 8px;}
+    .scale {display: flex; gap: 8px; flex-wrap: wrap;}
+    .scale label {background: #f9fafb; border: 1px solid #e5e7eb; padding: 6px 10px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 4px;}
+    button {display: block; margin: 24px auto; background: #2563eb; color: #fff; border: none; border-radius: 9999px; padding: 12px 30px; font-size: 16px; cursor: pointer;}
+    button:hover {background: #1d4ed8;}
+    #result {max-width: 900px; margin: 0 auto;}
+    .result-box {background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 20px; border-radius: 12px; margin-bottom: 20px;}
+    .subscore {background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 15px; margin-top: 10px;}
+    .highlight {background: #fef3c7; border: 1px solid #fcd34d; padding: 10px 14px; border-radius: 8px; margin-top: 10px; color: #92400e;}
+  </style>
+</head>
+<body>
+  <h1>情绪压抑指数测试（QXYYtest）</h1>
+  <p class="desc">请根据你最近1个月的真实状态作答，1=完全不符合，5=非常符合</p>
+
+  <div id="form"></div>
+  <button id="submitBtn">提交测评</button>
+  <div id="result"></div>
+
+  <script>
+    const questions = {
+      A: ['别人问我“你怎么了”时，我经常说不上来自己哪不舒服。','发生不开心的事，我的第一反应是“算了不想了”。','我很少认真地分辨自己是哪种情绪，只觉得“不好受”。','我习惯让自己忙起来，这样就不用去想不开心的事了。'],
+      B: ['我不太会当场说出自己的不满，怕场面尴尬。','我经常把想说的话憋回去，心里再自己消化。','我担心一旦说出真实感受，别人会不喜欢我。','吵架时我会选择闭嘴或认错，而不是说出真正的想法。'],
+      C: ['明明没干啥，但经常觉得累、想躺着。','一生气或委屈，身体会有反应（头疼、胸闷、睡不好）。','我经常会突然情绪爆发，但其实是累积了很久。','情绪不好的时候，我会靠吃东西/刷手机/熬夜来顶住。'],
+      D: ['我经常先考虑别人感受，再考虑自己。','我不太会拒绝别人，即使为难也会答应。','我觉得“情绪化”是不成熟的表现，所以我会忍着。','我习惯在关系里当那个“懂事的人”。']
+    };
+    const form = document.getElementById('form');
+    for (let [key, list] of Object.entries(questions)) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const h2 = document.createElement('h2');
+      h2.textContent = key + '区';
+      card.appendChild(h2);
+      list.forEach((q, i) => {
+        const id = key + (i + 1);
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.innerHTML = `<div class='question-title'>${id}. ${q}</div><div class='scale' data-id='${id}'></div>`;
+        card.appendChild(div);
+      });
+      form.appendChild(card);
+    }
+    document.querySelectorAll('.scale').forEach(wrap => {
+      const id = wrap.getAttribute('data-id');
+      for (let i = 1; i <= 5; i++) {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'radio'; input.name = id; input.value = i;
+        label.appendChild(input); label.append(' ' + i);
+        wrap.appendChild(label);
+      }
+    });
+    function val(name){const el=document.querySelector(`input[name='${name}']:checked`);return el?Number(el.value):0;}
+    document.getElementById('submitBtn').addEventListener('click',()=>{
+      const A=val('A1')+val('A2')+val('A3')+val('A4');
+      const B=val('B1')+val('B2')+val('B3')+val('B4');
+      const C=val('C1')+val('C2')+val('C3')+val('C4');
+      const D=val('D1')+val('D2')+val('D3')+val('D4');
+      const total=A+B+C+D;
+      const dims=[{k:'A',n:'情绪觉察阻断',s:A},{k:'B',n:'表达回避',s:B},{k:'C',n:'情绪与身体负荷',s:C},{k:'D',n:'他人优先与讨好',s:D}];
+      dims.sort((a,b)=>b.s-a.s);const top=dims[0];
+      let level='',advice='';
+      if(total<=32){level='低压抑';advice='情绪流动比较顺畅，保持良好表达即可。';}
+      else if(total<=48){level='轻度压抑';advice='有些情绪会收着，建议逐步练“说一点点真话”。';}
+      else if(total<=64){level='中度压抑';advice='容易积累情绪，建议写情绪日记或定期倾诉。';}
+      else{level='高压抑';advice='你习惯把情绪压下去，建议同时做身体放松和心理咨询。';}
+      let topAdvice='';switch(top.k){case'A':topAdvice='你容易忽视自己情绪，可每天写下今天最明显的一个情绪。';break;case'B':topAdvice='你是“想说又不说型”，练习非暴力沟通表达真实感受。';break;case'C':topAdvice='身体在替你扛，注意休息、运动、放松身心。';break;case'D':topAdvice='你过度考虑他人，学会说“不”，给自己留空间。';break;}
+      document.getElementById('result').innerHTML=`<div class='card result-box'><h2>情绪压抑指数：${total}/80 → ${level}</h2><p>${advice}</p></div><div class='card subscore'><h3>维度得分（满分20）</h3><p>A. 情绪觉察阻断：${A}</p><p>B. 表达回避：${B}</p><p>C. 情绪与身体负荷：${C}</p><p>D. 他人优先与讨好：${D}</p><p><strong>总指数：${total}/80</strong></p><div class='highlight'>压得最厉害的是：<strong>${top.n}</strong><br/>建议：${topAdvice}</div></div>`;
+      window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+    });
+  </script>
+</body>
+</html>
